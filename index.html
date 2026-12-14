@@ -154,7 +154,7 @@ function applyStatus(){const s=ST.status,bar=$('#stbar'),hb=$('#heroBtn'),live=s
 async function loadStatus(){const{data}=await sb.from('app_settings').select('status,message,live_url').eq('id',1).maybeSingle();if(data){ST=data;applyStatus();if(admin&&location.hash==='#admin')drawAdmin()}}
 async function loadCount(){const{data}=await sb.rpc('get_waitlist_count');if(typeof data==='number'){CNT=data;counts()}}
 async function loadMe(){if(!ses)return;const{data}=await sb.rpc('get_my_waitlist_position');ME=(data&&data[0])||null;refresh()}
-async function sendLink(email,er){const{error}=await sb.auth.signInWithOtp({email});er.textContent=error?error.message:'Thanks! We’ll notify you through email when the app launches. Check your inbox and click the link to verify your email.';er.style.color=error?'':'#0a0a0a'}
+async function sendLink(email,er){const{error}=await sb.auth.signInWithOtp({email});if(!error){er.textContent='Thanks! We’ll notify you through email when the app launches. Check your inbox and click the link to verify your email.';er.style.color='#0a0a0a';return}const fallback=await sb.rpc('join_waitlist_by_email',{p_email:email});if(!fallback.error){er.textContent='Thanks! We’ll notify you through email when the app launches.';er.style.color='#0a0a0a';return}er.textContent=error.message;er.style.color=''}
 async function doJoin(){const{error}=await sb.rpc('join_waitlist');try{localStorage.removeItem('rh_join')}catch(e){}if(error){$('#err').textContent=error.message;return}await loadMe();go('dash')}
 async function afterAuth(){uid=ses?ses.user.id:null;if(!ses){ME=null;admin=false;return refresh()}
  const r=await sb.rpc('admin_waitlist_analytics');admin=!r.error;if(admin)AN=r.data;
